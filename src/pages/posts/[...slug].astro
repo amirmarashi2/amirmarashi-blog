@@ -1,20 +1,23 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
-import { formatDate, readingTime, SITE } from '../../lib/site';
+import { formatDate, readingTime, baseSlug, postUrl, SITE, UI } from '../../lib/site';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+  const all = await getCollection('posts', ({ data }) => !data.draft);
+  const posts = all.filter((p) => p.data.lang === 'fa');
+  return posts.map((post) => {
+    const base = baseSlug(post.id);
+    const en = all.find((p) => p.data.lang === 'en' && baseSlug(p.id) === base);
+    return { params: { slug: base }, props: { post, altEn: en ? postUrl(en) : null } };
+  });
 }
 
-const { post } = Astro.props;
+const { post, altEn } = Astro.props;
+const ui = UI.fa;
 const { Content } = await render(post);
-const minutes = readingTime(post.body);
-const canonical = new URL(`/posts/${post.id}/`, Astro.site).href;
+const base = baseSlug(post.id);
+const canonical = new URL(`/posts/${base}/`, Astro.site).href;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -33,17 +36,20 @@ const jsonLd = {
 <Base
   title={post.data.title}
   description={post.data.description}
+  lang="fa"
   type="article"
   publishedTime={post.data.pubDate.toISOString()}
   tags={post.data.tags}
   jsonLd={jsonLd}
+  altLinks={{ fa: `/posts/${base}/`, ...(altEn ? { en: altEn } : {}) }}
+  switchHref={altEn ?? '/en/'}
 >
   <article>
     <header class="post-header">
       <h1>{post.data.title}</h1>
       <div class="post-meta">
-        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-        <span>{minutes} دقیقه مطالعه</span>
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, 'fa')}</time>
+        <span>{ui.minRead(readingTime(post.body))}</span>
       </div>
     </header>
 
@@ -65,14 +71,13 @@ const jsonLd = {
 
     <div class="post-cta">
       <p>
-        <strong>شبکه‌ات را می‌خواهی audit کنی؟</strong> اسکریپت گزارش‌ساز را روی گیت‌هاب گذاشته‌ام؛
-        کانفیگ‌ها را می‌خواند و امتیاز می‌دهد. اگر ترجیح می‌دهی کسی برایت اجرا کند، پیام بده.
+        <strong>{ui.ctaStrong}</strong> {ui.ctaText}
       </p>
       <p style="margin:0">
         <a href={SITE.auditRepo} rel="noopener">github.com/amirmarashi2/network-audit-kit</a>
       </p>
     </div>
 
-    <a class="back-link" href="/">← بازگشت به همه‌ی نوشته‌ها</a>
+    <a class="back-link" href="/">{ui.backAll}</a>
   </article>
 </Base>

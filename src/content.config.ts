@@ -8,6 +8,7 @@ const posts = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     tags: z.array(z.string()).default([]),
+    lang: z.enum(['fa', 'en']).default('fa'),
     draft: z.boolean().default(false),
   }),
 });

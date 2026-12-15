@@ -1,38 +1,69 @@
 ---
 import '../styles/global.css';
-import { SITE } from '../lib/site';
+import { SITE, UI, type Lang } from '../lib/site';
 
 interface Props {
   title: string;
   description: string;
+  lang?: Lang;
   type?: 'website' | 'article';
   publishedTime?: string;
   tags?: string[];
   jsonLd?: Record<string, unknown>;
+  /** Paths of this page in each language, for hreflang alternates. */
+  altLinks?: Partial<Record<Lang, string>>;
+  /** Where the language switcher in the header points. */
+  switchHref?: string;
 }
 
-const { title, description, type = 'website', publishedTime, tags = [], jsonLd } = Astro.props;
-const pageTitle = title === SITE.name ? title : `${title} | ${SITE.shortName}`;
+const {
+  title,
+  description,
+  lang = 'fa',
+  type = 'website',
+  publishedTime,
+  tags = [],
+  jsonLd,
+  altLinks,
+  switchHref,
+} = Astro.props;
+
+const ui = UI[lang];
+const siteName = lang === 'en' ? SITE.enName : SITE.name;
+const author = lang === 'en' ? SITE.enAuthor : SITE.author;
+const pageTitle = title === siteName ? title : `${title} | ${SITE.shortName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const rssHref = lang === 'en' ? '/en/rss.xml' : '/rss.xml';
+const switcher = switchHref ?? ui.otherHome;
 ---
 
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang={ui.htmlLang} dir={ui.dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="author" content={SITE.author} />
+    <meta name="author" content={author} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href={rssHref} />
+    {
+      altLinks?.fa && (
+        <link rel="alternate" hreflang="fa" href={new URL(altLinks.fa, Astro.site).href} />
+      )
+    }
+    {
+      altLinks?.en && (
+        <link rel="alternate" hreflang="en" href={new URL(altLinks.en, Astro.site).href} />
+      )
+    }
     <meta name="theme-color" content="#050e09" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#fbfdfb" media="(prefers-color-scheme: light)" />
 
     <meta property="og:type" content={type} />
-    <meta property="og:site_name" content={SITE.name} />
-    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'fa_IR'} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -65,12 +96,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <body>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="/">amirmarashi<span>.ir</span></a>
-        <nav class="site-nav" aria-label="ناوبری اصلی">
-          <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>نوشته‌ها</a>
-          <a href={SITE.mainSite} class="hide-sm">سایت اصلی</a>
-          <a href={SITE.github} rel="noopener" class="hide-sm">گیت‌هاب</a>
-          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="تغییر تم روشن و تیره">
+        <a class="brand" href={ui.home}>amirmarashi<span>.ir</span></a>
+        <nav class="site-nav" aria-label={lang === 'en' ? 'Main navigation' : 'ناوبری اصلی'}>
+          <a href={ui.home} aria-current={Astro.url.pathname === ui.home ? 'page' : undefined}>
+            {ui.navPosts}
+          </a>
+          <a href={SITE.mainSite} class="hide-sm">{ui.navMain}</a>
+          <a href={SITE.github} rel="noopener" class="hide-sm">{ui.navGithub}</a>
+          <a href={switcher} class="lang-switch" title={ui.switchTitle}>{ui.switchLabel}</a>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light/dark theme">
             <span aria-hidden="true">◐</span>
           </button>
         </nav>
@@ -83,9 +117,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
-        <span>© ۲۰۲۶ امیرحسین مرعشی‌زاده</span>
+        <span>{ui.footerRights}</span>
         <span>
-          <a href="/rss.xml">RSS</a> · <a href={SITE.mainSite}>amirmarashi.ir</a> ·
+          <a href={rssHref}>{ui.rssLabel}</a> · <a href={SITE.mainSite}>amirmarashi.ir</a> ·
           <a href={SITE.github} rel="noopener">GitHub</a>
         </span>
       </div>

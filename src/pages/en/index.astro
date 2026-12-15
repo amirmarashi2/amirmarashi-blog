@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { formatDate, readingTime, SITE, UI, postUrl } from '../../lib/site';
+
+const ui = UI.en;
+const posts = (await getCollection('posts', ({ data }) => !data.draft && data.lang === 'en')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: SITE.enName,
+  description: SITE.enDescription,
+  url: 'https://blog.amirmarashi.ir/en/',
+  inLanguage: 'en',
+  author: { '@type': 'Person', name: SITE.enAuthor, url: SITE.mainSite },
+};
+---
+
+<Base
+  title={SITE.enName}
+  description={SITE.enDescription}
+  lang="en"
+  altLinks={{ fa: '/', en: '/en/' }}
+  switchHref="/"
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <h1>{ui.heroTitle}</h1>
+    <p>{ui.heroText}</p>
+    <div class="hero-links">
+      <a class="pill" href={SITE.github} rel="noopener">GitHub</a>
+      <a class="pill" href={SITE.auditRepo} rel="noopener">network-audit-kit</a>
+      <a class="pill" href={SITE.mainSite}>amirmarashi.ir</a>
+      <a class="pill" href="/en/rss.xml">RSS</a>
+    </div>
+  </section>
+
+  <div class="section-title">
+    <h2>{ui.postsHeading}</h2>
+    <span class="mono" style="font-size:12px;color:var(--muted)">{ui.postCount(posts.length)}</span>
+  </div>
+
+  <ul class="post-list">
+    {
+      posts.map((post) => (
+        <li class="post-item">
+          <div class="post-meta">
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, 'en')}</time>
+            <span>{ui.minRead(readingTime(post.body))}</span>
+          </div>
+          <h3>
+            <a href={postUrl(post)}>{post.data.title}</a>
+          </h3>
+          <p>{post.data.description}</p>
+          {post.data.tags.length > 0 && (
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              {post.data.tags.map((tag) => (
+                <a class="tag" href={`/en/tags/${tag}/`}>
+                  {tag}
+                </a>
+              ))}
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Base>

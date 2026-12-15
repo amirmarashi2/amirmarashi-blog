@@ -489,3 +489,23 @@ pre,
 .not-found p {
   color: var(--muted);
 }
+
+/* language switcher */
+.site-nav .lang-switch {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-decoration: none;
+  line-height: 1.7;
+}
+
+.site-nav .lang-switch:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+html[dir='ltr'] body {
+  font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
