@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { formatDate, readingTime, SITE } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const minutes = readingTime(post.body);
+const canonical = new URL(`/posts/${post.id}/`, Astro.site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  inLanguage: 'fa-IR',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  author: { '@type': 'Person', name: SITE.author, url: SITE.mainSite },
+  publisher: { '@type': 'Person', name: SITE.author, url: SITE.mainSite },
+  keywords: post.data.tags.join(', '),
+};
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  tags={post.data.tags}
+  jsonLd={jsonLd}
+>
+  <article>
+    <header class="post-header">
+      <h1>{post.data.title}</h1>
+      <div class="post-meta">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <span>{minutes} دقیقه مطالعه</span>
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      post.data.tags.length > 0 && (
+        <div class="post-tags">
+          {post.data.tags.map((tag) => (
+            <a class="tag" href={`/tags/${tag}/`}>
+              {tag}
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="post-cta">
+      <p>
+        <strong>شبکه‌ات را می‌خواهی audit کنی؟</strong> اسکریپت گزارش‌ساز را روی گیت‌هاب گذاشته‌ام؛
+        کانفیگ‌ها را می‌خواند و امتیاز می‌دهد. اگر ترجیح می‌دهی کسی برایت اجرا کند، پیام بده.
+      </p>
+      <p style="margin:0">
+        <a href={SITE.auditRepo} rel="noopener">github.com/amirmarashi2/network-audit-kit</a>
+      </p>
+    </div>
+
+    <a class="back-link" href="/">← بازگشت به همه‌ی نوشته‌ها</a>
+  </article>
+</Base>
