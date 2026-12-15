@@ -69,3 +69,33 @@ public/
 
 - دامنه‌ی اصلی سایت در `astro.config.mjs` (`site`) و `public/robots.txt` تنظیم شده است؛ اگر دامنه عوض شد، این دو جا را به‌روز کن.
 - برای تغییر پالت رنگ، متغیرهای `:root` و `[data-theme='dark']` در `src/styles/global.css` را ویرایش کن.
+
+## دیپلوی روی cPanel
+
+خروجی `dist/` استاتیک است و روی هاست cPanel بدون Node اجرا می‌شود.
+
+1. در cPanel یک ساب‌دامین بساز: `blog.amirmarashi.ir` با Document Root برابر `public_html/blog` (یا مسیری که cPanel می‌سازد).
+2. `npm run build` (یا از ریشه‌ی `site/`: `python package_for_cpanel.py`).
+3. فایل `deploy/amirmarashi-blog.zip` را در File Manager داخل `public_html/blog/` آپلود و Extract کن.
+4. `https://blog.amirmarashi.ir` را باز کن؛ نسخه‌ی انگلیسی هم زیر `/en/` است.
+
+`.htaccess` داخل `public/` به `dist/` کپی می‌شود و HTTPS، کش، فشرده‌سازی و صفحه‌ی ۴۰۴ را تنظیم می‌کند.
+
+### دیپلوی خودکار (اختیاری) با GitHub Actions
+
+همان چهار Secret مخزن اصلی (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR`) را این‌جا هم بساز؛ مقدار `FTP_DIR` را `public_html/blog` بگذار.
+
+## دیپلوی روی cPanel
+
+خروجی `dist/` استاتیک است و روی هاست cPanel بدون Node اجرا می‌شود.
+
+1. در cPanel یک ساب‌دامین بساز: `blog.amirmarashi.ir` با Document Root برابر `public_html/blog` (یا مسیری که cPanel می‌سازد).
+2. `npm run build` (یا از ریشه‌ی `site/`: `python package_for_cpanel.py`).
+3. فایل `deploy/amirmarashi-blog.zip` را در File Manager داخل `public_html/blog/` آپلود و Extract کن.
+4. `https://blog.amirmarashi.ir` را باز کن؛ نسخه‌ی انگلیسی هم زیر `/en/` است.
+
+`.htaccess` داخل `public/` به `dist/` کپی می‌شود و HTTPS، کش، فشرده‌سازی و صفحه‌ی ۴۰۴ را تنظیم می‌کند.
+
+### دیپلوی خودکار (اختیاری) با GitHub Actions
+
+همان چهار Secret مخزن اصلی (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR`) را این‌جا هم بساز؛ مقدار `FTP_DIR` را `public_html/blog` بگذار.
